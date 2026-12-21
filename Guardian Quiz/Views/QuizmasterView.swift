@@ -98,6 +98,12 @@ struct QuizmasterView: View {
                     }.value
                 }
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !isLoading, loadingError == nil, let quiz = sharedState.quiz, sharedState.currentQuestion != nil {
+                    navigationButtons(questionCount: quiz.questions.count)
+                        .padding([.horizontal, .bottom])
+                }
+            }
                 .navigationTitle(navigationTitle)
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
@@ -116,6 +122,54 @@ struct QuizmasterView: View {
                             .disabled(sharedState.quiz == nil)
                     }
                 }
+        }
+    }
+
+    private func navigationButtons(questionCount: Int) -> some View {
+        HStack {
+            Button(action: {
+                sharedState.showAnswersToPlayers = false
+                sharedState.questionIndex = 0
+            }, label: {
+                Image(systemName: "backward.end")
+                    .font(.title)
+                    .padding()
+            })
+            .disabled(sharedState.questionIndex == 0)
+            .accessibilityLabel("Go to first question")
+
+            Button(action: {
+                sharedState.showAnswersToPlayers = false
+                sharedState.questionIndex -= 1
+            }, label: {
+                Image(systemName: "backward")
+                    .font(.title)
+                    .padding()
+            })
+            .disabled(sharedState.questionIndex == 0)
+            .accessibilityLabel("Previous question")
+
+            Spacer()
+
+            Button(action: {
+                sharedState.showAnswersToPlayers = false
+                sharedState.questionIndex += 1
+            }, label: {
+                Image(systemName: "forward")
+                    .font(.title)
+                    .padding()
+            })
+            .disabled(sharedState.questionIndex == questionCount - 1)
+            .accessibilityLabel("Next question")
+
+            Button(action: toggleScore,
+                   label: {
+                Image(systemName:scoreImageSystemName())
+                    .font(.title)
+                    .padding()
+            })
+            .disabled(!sharedState.isScoring)
+            .accessibilityLabel("Toggle score")
         }
     }
 
@@ -167,7 +221,7 @@ struct QuizmasterView: View {
                     .buttonStyle(.borderedProminent)
                 }
                 .padding()
-            } else if let quiz = sharedState.quiz {
+            } else if sharedState.quiz != nil {
                 if let currentQuestion = sharedState.currentQuestion {
                     VStack(alignment: .leading, spacing: 50) {
                         QuestionView(
@@ -191,52 +245,6 @@ struct QuizmasterView: View {
                         }
 
                         Spacer()
-
-                        HStack {
-                            Button(action: {
-                                sharedState.showAnswersToPlayers = false
-                                sharedState.questionIndex = 0
-                            }, label: {
-                                Image(systemName: "backward.end")
-                                    .font(.title)
-                                    .padding()
-                            })
-                            .disabled(sharedState.questionIndex == 0)
-                            .accessibilityLabel("Go to first question")
-
-                            Button(action: {
-                                sharedState.showAnswersToPlayers = false
-                                sharedState.questionIndex -= 1
-                            }, label: {
-                                Image(systemName: "backward")
-                                    .font(.title)
-                                    .padding()
-                            })
-                            .disabled(sharedState.questionIndex == 0)
-                            .accessibilityLabel("Previous question")
-
-                            Spacer()
-
-                            Button(action: {
-                                sharedState.showAnswersToPlayers = false
-                                sharedState.questionIndex += 1
-                            }, label: {
-                                Image(systemName: "forward")
-                                    .font(.title)
-                                    .padding()
-                            })
-                            .disabled(sharedState.questionIndex == quiz.questions.count - 1)
-                            .accessibilityLabel("Next question")
-
-                            Button(action: toggleScore,
-                                   label: {
-                                Image(systemName:scoreImageSystemName())
-                                    .font(.title)
-                                    .padding()
-                            })
-                            .disabled(!sharedState.isScoring)
-                            .accessibilityLabel("Toggle score")
-                        }
                     }
                     .padding()
                 } else {
