@@ -246,6 +246,7 @@ struct QuizmasterView: View {
 
                         Spacer()
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
                 } else {
                     Text("Invalid question index")
